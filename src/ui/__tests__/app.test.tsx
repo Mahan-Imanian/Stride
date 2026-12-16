@@ -41,8 +41,11 @@ describe("first visit", () => {
     expect(screen.getAllByRole("link", { name: /BFS floods a maze/i }).length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "Dijkstra's algorithm" })).toHaveAttribute(
       "href",
-      "#/lab?algo=dijkstra",
+      `${import.meta.env.BASE_URL}algorithms/dijkstra/`,
     );
+    expect(
+      screen.getByRole("link", { name: "Run Dijkstra's algorithm in the lab" }),
+    ).toHaveAttribute("href", "#/lab?algo=dijkstra");
   });
 
   it("starts the tour on a prepared maze", async () => {

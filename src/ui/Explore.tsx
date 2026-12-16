@@ -7,8 +7,10 @@ import { appBaseUrl } from "@/lib/utils";
 import { navigate } from "@/lib/router";
 import { useIsCompact } from "@/lib/layout";
 import { useLibrary, type SavedExperiment } from "@/store/library";
+import { algoHref, ALGORITHMS_HREF, HAS_PAGES } from "@/site/routes";
 import { startTour } from "./commands";
 import { ChevronRight, Github, Link, Trash } from "./icons";
+import { useHydrated } from "./hooks";
 import { Button, IconButton } from "./primitives";
 import { Thumb } from "./Thumb";
 import { TagAB } from "./lab/Panels";
@@ -57,22 +59,25 @@ function ScenarioRow({ s, compact }: { s: Scenario; compact: boolean }) {
 
 const familyOf = (s: Scenario, compact: boolean) => s.build(compact).family;
 
+const NO_ITEMS: SavedExperiment[] = [];
+
 export function Explore() {
   const compact = useIsCompact();
-  const last = useLibrary((s) => s.last);
-  const items = useLibrary((s) => s.items);
+  const hydrated = useHydrated();
+  const last = useLibrary((s) => hydrated && s.last);
+  const items = useLibrary((s) => (hydrated ? s.items : NO_ITEMS));
   const hero = useCallback(() => SCENARIOS[1].build(false), []);
   return (
     <div className="mx-auto max-w-[1240px] px-4 pb-16 sm:px-6">
       <section className="grid gap-8 border-b border-rule py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:items-center md:py-14">
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl">
-            Run an algorithm one step at a time, with its queue, heap or call stack beside it.
+            An algorithm visualizer that shows the queue, heap or call stack behind every step.
           </h1>
           <p className="mt-4 max-w-[52ch] text-md text-ink-2">
-            Stride records each operation of a run, so you can scrub forward and backward while the
-            pseudocode highlights the line that ran. Two algorithms can run on the same input for
-            comparison, and a link reopens the exact setup.
+            Stride is for students learning how an algorithm decides, and for lecturers showing it
+            on a board. Step forward or back through a recorded run, follow the pseudocode line by
+            line, and race two algorithms on the same input. A link reopens the exact setup.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Button variant="primary" size="lg" onClick={() => navigate("/lab")}>
@@ -82,15 +87,18 @@ export function Explore() {
               Take the 6-step tour
             </Button>
           </div>
-          {last && (
-            <a
-              href={`#/lab?e=${last.code}`}
-              className="mt-4 inline-flex min-h-8 items-center gap-1.5 py-1 text-sm text-ink-2 hover:text-ink"
-            >
-              Continue: <span className="text-ink underline underline-offset-4">{last.label}</span>
-              <ChevronRight />
-            </a>
-          )}
+          <div className="mt-4 min-h-8">
+            {last && (
+              <a
+                href={`#/lab?e=${last.code}`}
+                className="inline-flex min-h-8 items-center gap-1.5 py-1 text-sm text-ink-2 hover:text-ink"
+              >
+                Continue:{" "}
+                <span className="text-ink underline underline-offset-4">{last.label}</span>
+                <ChevronRight />
+              </a>
+            )}
+          </div>
         </div>
         <a href="#/lab?s=astar-vs-dijkstra" className="group block border border-rule bg-surface">
           <Thumb
@@ -144,9 +152,19 @@ export function Explore() {
       </section>
 
       <section className="border-t border-rule py-10" aria-labelledby="algo-title">
-        <h2 id="algo-title" className="mb-5 text-xl font-semibold">
+        <h2 id="algo-title" className="mb-2 text-xl font-semibold">
           Algorithms
         </h2>
+        {HAS_PAGES && (
+          <p className="mb-5 max-w-[72ch] text-md text-ink-2">
+            Every name opens a page with the idea, a worked example, the pseudocode and its
+            complexity. You can also{" "}
+            <a href={ALGORITHMS_HREF} className="text-ink underline underline-offset-4">
+              browse all algorithms and comparisons
+            </a>
+            .
+          </p>
+        )}
         <div className="space-y-8">
           {FAMILIES.map((f) => (
             <div key={f.id}>
@@ -164,6 +182,11 @@ export function Explore() {
                       <th className="py-2 pr-3 font-normal">Worst</th>
                       <th className="py-2 pr-3 font-normal">Space</th>
                       <th className="py-2 font-normal">In short</th>
+                      {HAS_PAGES && (
+                        <th className="py-2 font-normal">
+                          <span className="sr-only">Lab</span>
+                        </th>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
@@ -171,7 +194,7 @@ export function Explore() {
                       <tr key={a.id} className="border-t border-rule">
                         <td className="py-2 pr-3">
                           <a
-                            href={`#/lab?algo=${a.id}`}
+                            href={algoHref(a.id)}
                             className="inline-block py-1 font-medium underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
                           >
                             {a.name}
@@ -182,6 +205,17 @@ export function Explore() {
                         <td className="readout py-2 pr-3 text-ink-2">{a.complexity.worst}</td>
                         <td className="readout py-2 pr-3 text-ink-2">{a.complexity.space}</td>
                         <td className="py-2 text-ink-2">{a.summary}</td>
+                        {HAS_PAGES && (
+                          <td className="py-2 pl-3 text-right">
+                            <a
+                              href={`#/lab?algo=${a.id}`}
+                              aria-label={`Run ${a.name} in the lab`}
+                              className="inline-block py-1 underline decoration-rule-strong underline-offset-4 hover:decoration-ink"
+                            >
+                              Run
+                            </a>
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>

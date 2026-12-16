@@ -161,6 +161,14 @@
   }
 }
 
+[data-booting] #root {
+  visibility: hidden;
+}
+/* Articles run the player without the lab's keyboard shortcuts, so its tips don't offer them. */
+[data-article] kbd {
+  display: none;
+}
+
 @layer components {
   .label {
     font-family: var(--font-sans);

@@ -22,4 +22,9 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
     },
   },
+  {
+    // These pages are rendered once at build time, so fast refresh never sees them.
+    files: ["src/site/**/*.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
 );

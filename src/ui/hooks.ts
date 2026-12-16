@@ -27,12 +27,12 @@ export interface Palette {
 }
 
 function readPalette(): Palette {
-  const cs = getComputedStyle(document.documentElement);
+  const cs = typeof document === "undefined" ? null : getComputedStyle(document.documentElement);
   const cache = new Map<string, string>();
   const channels = (name: string) => {
     let v = cache.get(name);
     if (v === undefined) {
-      v = (cs.getPropertyValue(`--${name}`) || "0 0 0").trim();
+      v = (cs?.getPropertyValue(`--${name}`) || "0 0 0").trim();
       cache.set(name, v);
     }
     return v;
@@ -86,6 +86,17 @@ export function usePalette(): Palette {
   const ref = useRef<{ v: number; p: Palette } | null>(null);
   if (!ref.current || ref.current.v !== v) ref.current = { v, p: readPalette() };
   return ref.current.p;
+}
+
+const never = () => () => {};
+
+/** False while the prerendered home page is being hydrated, true from then on. */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
 }
 
 export function useReducedMotion(): boolean {

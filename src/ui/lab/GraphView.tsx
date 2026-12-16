@@ -124,7 +124,8 @@ export function GraphView({
     <div
       ref={ref}
       className={cn(
-        "relative h-full w-full touch-none select-none",
+        "relative h-full w-full select-none",
+        editable && "touch-none",
         tool === "node" && "cursor-copy",
       )}
       onPointerMove={onMove}

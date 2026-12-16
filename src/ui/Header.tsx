@@ -4,8 +4,11 @@ import { cn, isMac } from "@/lib/utils";
 import { useLab } from "@/store/lab";
 import { isDarkTheme, useSettings } from "@/store/settings";
 import { useUI } from "@/store/ui";
+import { ALGORITHMS_HREF, HAS_PAGES } from "@/site/routes";
 import { exportExperiment } from "./commands";
+import { useHydrated } from "./hooks";
 import {
+  Book,
   Bookmark,
   ChevronDown,
   Compare,
@@ -110,6 +113,7 @@ export function Header({ route }: { route: "explore" | "lab" | "saved" }) {
   const isLab = route === "lab";
   const narrow = layout === "narrow";
   const dark = isDarkTheme(theme);
+  const mac = useHydrated() && isMac;
 
   const toggleCompare = () => {
     const s = useLab.getState();
@@ -132,6 +136,11 @@ export function Header({ route }: { route: "explore" | "lab" | "saved" }) {
           <NavLink href="#/lab" active={route === "lab"}>
             Lab
           </NavLink>
+          {HAS_PAGES && (
+            <NavLink href={ALGORITHMS_HREF} active={false}>
+              Algorithms
+            </NavLink>
+          )}
           <NavLink href="#/saved" active={route === "saved"}>
             Saved
           </NavLink>
@@ -180,7 +189,7 @@ export function Header({ route }: { route: "explore" | "lab" | "saved" }) {
               <span>
                 Search<span className="sr-only"> commands and algorithms</span>
               </span>
-              <span className="readout text-2xs text-ink-3">{isMac ? "⌘K" : "Ctrl K"}</span>
+              <span className="readout text-2xs text-ink-3">{mac ? "⌘K" : "Ctrl K"}</span>
             </span>
           )}
         </Button>
@@ -188,7 +197,7 @@ export function Header({ route }: { route: "explore" | "lab" | "saved" }) {
           <>
             <IconButton
               label="Save"
-              keys={isMac ? "⌘S" : "Ctrl S"}
+              keys={mac ? "⌘S" : "Ctrl S"}
               tipSide="bottom"
               onClick={() => open("save")}
             >
@@ -224,6 +233,11 @@ export function Header({ route }: { route: "explore" | "lab" | "saved" }) {
                 <MenuItem onSelect={() => (window.location.hash = "/")}>
                   <Grid /> Explore
                 </MenuItem>
+                {HAS_PAGES && (
+                  <MenuItem onSelect={() => (window.location.href = ALGORITHMS_HREF)}>
+                    <Book /> Algorithms
+                  </MenuItem>
+                )}
                 <MenuItem onSelect={() => (window.location.hash = "/saved")}>
                   <Bookmark /> Saved experiments
                 </MenuItem>

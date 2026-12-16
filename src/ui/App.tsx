@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { parseHash, useHash } from "@/lib/router";
 import { useLayout } from "@/lib/layout";
+import { HOME_TITLE } from "@/site/routes";
 import { isDarkTheme, useSettings } from "@/store/settings";
 import { useUI } from "@/store/ui";
 import { CommandPalette } from "./CommandPalette";
@@ -80,7 +81,7 @@ export default function App() {
 
   useEffect(() => {
     const titles = {
-      explore: "Stride · step through algorithms beside their data structures",
+      explore: HOME_TITLE,
       lab: "Lab · Stride",
       saved: "Saved experiments · Stride",
     };

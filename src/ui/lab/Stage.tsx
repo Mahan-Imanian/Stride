@@ -23,15 +23,17 @@ function LiveGraph({
   run,
   which,
   label,
+  editable,
 }: {
   run: Extract<Run, { family: "graph" }>;
   which: "a" | "b";
   label: string;
+  editable: boolean;
 }) {
   const exp = useLab((s) => s.exp);
   const cursor = useLiveCursor(which);
   return exp.family === "graph" ? (
-    <GraphView run={run} cursor={cursor} input={exp.input} editable label={label} />
+    <GraphView run={run} cursor={cursor} input={exp.input} editable={editable} label={label} />
   ) : null;
 }
 
@@ -39,13 +41,15 @@ function LiveKMeans({
   run,
   which,
   label,
+  editable,
 }: {
   run: Extract<Run, { family: "kmeans" }>;
   which: "a" | "b";
   label: string;
+  editable: boolean;
 }) {
   const cursor = useLiveCursor(which);
-  return <KMeansView run={run} cursor={cursor} label={label} editable />;
+  return <KMeansView run={run} cursor={cursor} label={label} editable={editable} />;
 }
 
 function LiveGradient({
@@ -61,7 +65,17 @@ function LiveGradient({
   return <GradientView run={run} cursor={cursor} label={label} />;
 }
 
-function Visual({ run, which, diff }: { run: Run; which: "a" | "b"; diff: Run | null }) {
+function Visual({
+  run,
+  which,
+  diff,
+  editable,
+}: {
+  run: Run;
+  which: "a" | "b";
+  diff: Run | null;
+  editable: boolean;
+}) {
   useCommitCounter("visual shell");
   const exp = useLab((s) => s.exp);
   const label = `Run ${which.toUpperCase()}, ${variantLabel(which === "a" ? exp.a : exp.b!)}`;
@@ -73,7 +87,7 @@ function Visual({ run, which, diff }: { run: Run; which: "a" | "b"; diff: Run | 
           which={which}
           diff={diff && diff.family === "grid" ? diff : null}
           input={exp.input}
-          editable
+          editable={editable}
           values={exp.view.values}
           label={label}
         />
@@ -83,9 +97,9 @@ function Visual({ run, which, diff }: { run: Run; which: "a" | "b"; diff: Run | 
     case "search":
       return <SearchView run={run} which={which} label={label} />;
     case "graph":
-      return <LiveGraph run={run} which={which} label={label} />;
+      return <LiveGraph run={run} which={which} label={label} editable={editable} />;
     case "kmeans":
-      return <LiveKMeans run={run} which={which} label={label} />;
+      return <LiveKMeans run={run} which={which} label={label} editable={editable} />;
     case "gradient":
       return <LiveGradient run={run} which={which} label={label} />;
   }
@@ -248,7 +262,15 @@ export function Legend({ narrow = false }: { narrow?: boolean }) {
   );
 }
 
-export function Stage({ narrow = false, bare = false }: { narrow?: boolean; bare?: boolean }) {
+export function Stage({
+  narrow = false,
+  bare = false,
+  editable = true,
+}: {
+  narrow?: boolean;
+  bare?: boolean;
+  editable?: boolean;
+}) {
   const runA = useLab((s) => s.runA);
   const runB = useLab((s) => s.runB);
   const overlay = useLab(
@@ -278,11 +300,12 @@ export function Stage({ narrow = false, bare = false }: { narrow?: boolean; bare
         overlay={overlay}
         diff={overlay ? runB : null}
         bare={bare && !compare}
+        editable={editable}
       />
       {runB && !overlay && (
         <>
           <div className={side ? "w-px shrink-0 bg-rule" : "h-px shrink-0 bg-rule"} />
-          <Pane run={runB} which="b" compare diff={null} />
+          <Pane run={runB} which="b" compare diff={null} editable={editable} />
         </>
       )}
     </div>
@@ -296,6 +319,7 @@ function Pane({
   overlay,
   diff,
   bare,
+  editable,
 }: {
   run: Run;
   which: "a" | "b";
@@ -303,6 +327,7 @@ function Pane({
   overlay?: boolean;
   diff: Run | null;
   bare?: boolean;
+  editable: boolean;
 }) {
   return (
     <section
@@ -316,7 +341,7 @@ function Pane({
           run.family === "sort" || run.family === "search" ? "px-4 pb-2 pt-6" : "p-2",
         )}
       >
-        <Visual run={run} which={which} diff={diff} />
+        <Visual run={run} which={which} diff={diff} editable={editable} />
       </div>
     </section>
   );

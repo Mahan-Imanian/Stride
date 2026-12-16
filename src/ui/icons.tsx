@@ -86,6 +86,11 @@ export const Share = (p: P) => (
     <path d="M3 8.5v5h10v-5" />
   </Svg>
 );
+export const Book = (p: P) => (
+  <Svg {...p}>
+    <path d="M8 4.5C6.5 3.3 4.5 3 2.5 3v9.5c2 0 4 .3 5.5 1.5 1.5-1.2 3.5-1.5 5.5-1.5V3c-2 0-4 .3-5.5 1.5zM8 4.5V14" />
+  </Svg>
+);
 export const Bookmark = (p: P) => (
   <Svg {...p}>
     <path d="M4 2.5h8v11l-4-3-4 3z" />

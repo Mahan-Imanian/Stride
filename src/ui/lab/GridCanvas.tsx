@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useUI } from "@/store/ui";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fmtCell, type GridInput } from "@/core/grid/model";
@@ -325,7 +326,7 @@ export function GridCanvas({ run, which, diff, input, editable, values, label }:
   };
 
   return (
-    <div ref={box} className="relative h-full w-full touch-none select-none">
+    <div ref={box} className={cn("relative h-full w-full select-none", editable && "touch-none")}>
       <canvas
         ref={canvas}
         className="absolute inset-0 h-full w-full cursor-crosshair outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
