@@ -355,7 +355,8 @@ export const ALGOS: AlgoInfo[] = [
       "Merging takes the smaller head of two sorted runs, one value at a time.",
       "Same O(n log n) on every input, at the price of an O(n) buffer.",
     ],
-    watch: "Comparisons barely change between random, sorted and reversed input.",
+    watch:
+      "Every input splits the same way. Sorted input still needs fewer comparisons than shuffled input.",
     complexity: { best: "O(n log n)", average: "O(n log n)", worst: "O(n log n)", space: "O(n)" },
     props: [
       { label: "Stable", value: true },
