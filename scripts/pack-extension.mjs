@@ -3,6 +3,7 @@ import {
   existsSync,
   readFileSync,
   readdirSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -11,6 +12,10 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = `${root}dist-extension/`;
 if (!existsSync(`${dist}index.html`)) throw new Error("Run `vite build --mode extension` first.");
+
+// Link previews are for the website.
+rmSync(`${dist}og`, { recursive: true, force: true });
+rmSync(`${dist}og.png`, { force: true });
 
 const pkg = JSON.parse(readFileSync(`${root}package.json`, "utf8"));
 const manifest = JSON.parse(readFileSync(`${root}extension/manifest.json`, "utf8"));

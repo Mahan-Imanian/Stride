@@ -22,6 +22,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "images": "node scripts/make-images.mjs",
+    "previews": "node scripts/make-previews.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
     "bench": "vitest bench --run",
     "perf": "node scripts/perf.mjs",
     "lighthouse": "node scripts/lighthouse.mjs"

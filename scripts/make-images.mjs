@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const out = (p) => `${root}public/${p}`;
@@ -127,13 +126,6 @@ class Canvas {
 const GRAPHITE = [20, 23, 25];
 const INK = [232, 234, 228];
 const SIGNAL = [255, 106, 61];
-const CLOSED = [38, 70, 82];
-const OPEN = [215, 154, 46];
-const PATH = [61, 214, 140];
-const WALL = [96, 105, 112];
-const FIELD = [16, 19, 20];
-const LINE = [30, 35, 38];
-const A = [232, 130, 88];
 
 const EXPLORED = [44, 86, 102];
 const UNSEEN = [62, 73, 78];
@@ -180,68 +172,7 @@ function icon(size) {
   return c.toPng();
 }
 
-async function gridData() {
-  const res = await build({
-    stdin: {
-      contents: `import { SCENARIOS } from "./src/core/scenarios";
-import { runVariant } from "./src/core/experiment";
-const exp = SCENARIOS.find((s) => s.id === "astar-vs-dijkstra").build(false);
-const a = runVariant(exp, "a"); const b = runVariant(exp, "b");
-const mid = (r, f) => r.player.at(Math.floor(r.trace.events.length * f)).state;
-const sa = a.player.at(a.trace.events.length).state; const sb = b.player.at(b.trace.events.length).state;
-export default { w: exp.input.w, h: exp.input.h, cells: Array.from(exp.input.cells), start: exp.input.start, target: exp.input.target,
-  a: Array.from(sa.status), b: Array.from(sb.status), pathA: sa.path, pathB: sb.path };`,
-      resolveDir: root,
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "esm",
-    write: false,
-    alias: { "@": `${root}src` },
-  });
-  const code = res.outputFiles[0].text;
-  const mod = await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`);
-  return mod.default;
-}
-
-function og(g) {
-  const W = 1200;
-  const H = 630;
-  const c = new Canvas(W, H, 2);
-  c.rect(0, 0, W, H, [13, 15, 16]);
-  const s = Math.floor(Math.min((W - 120) / g.w, (H - 150) / g.h));
-  const ox = Math.round((W - s * g.w) / 2);
-  const oy = 110;
-  c.rect(ox, oy, s * g.w, s * g.h, LINE);
-  for (let i = 0; i < g.w * g.h; i++) {
-    const x = ox + (i % g.w) * s;
-    const y = oy + Math.floor(i / g.w) * s;
-    const ca = g.a[i] === 2;
-    const cb = g.b[i] === 2;
-    let col = FIELD;
-    if (g.cells[i] === 0) col = WALL;
-    else if (ca && cb) col = CLOSED;
-    else if (ca) col = [...A, 0.55];
-    else if (g.a[i] === 1) col = OPEN;
-    c.rect(x + 1, y + 1, s - 1, s - 1, FIELD);
-    c.rect(x + 1, y + 1, s - 1, s - 1, col);
-  }
-  const center = (cell) => [ox + (cell % g.w) * s + s / 2, oy + Math.floor(cell / g.w) * s + s / 2];
-  for (let i = 1; i < g.pathA.length; i++)
-    c.line(...center(g.pathA[i - 1]), ...center(g.pathA[i]), s * 0.28, PATH);
-  const [sx, sy] = center(g.start);
-  c.circle(sx, sy, s * 0.36, INK);
-  const [tx, ty] = center(g.target);
-  c.circle(tx, ty, s * 0.4, INK);
-  c.circle(tx, ty, s * 0.28, FIELD);
-  c.circle(tx, ty, s * 0.12, INK);
-  mark(c, 60, 26, 64);
-  return c.toPng();
-}
-
 mkdirSync(out("icons"), { recursive: true });
 for (const size of [16, 32, 48, 128, 180, 512])
   writeFileSync(out(`icons/icon-${size}.png`), icon(size));
-writeFileSync(out("og.png"), og(await gridData()));
-console.log("icons and og.png written");
+console.log("icons written");
