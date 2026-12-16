@@ -56,7 +56,7 @@ function Block({
   const block = (
     <div className="border-t border-rule px-4 py-3 first:border-t-0">
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="label">{title}</h3>
+        <h2 className="label">{title}</h2>
         {meta && <span className="readout text-2xs text-ink-3">{meta}</span>}
       </div>
       {children}
@@ -176,9 +176,11 @@ function GridState({ run, cursor }: { run: Extract<Run, { family: "grid" }>; cur
             role="rowgroup"
           >
             {list.length === 0 && (
-              <p className="absolute inset-x-0 top-0 text-sm text-ink-3">
-                {cursor === 0 ? "Empty until the search starts." : "Empty."}
-              </p>
+              <div role="row" className="absolute inset-x-0 top-0 text-sm text-ink-3">
+                <span role="cell">
+                  {cursor === 0 ? "Empty until the search starts." : "Empty."}
+                </span>
+              </div>
             )}
             {shown.map((e, i) => {
               const stale = kind === "pq" && (s.status[e.cell] === 2 || e.g > s.g[e.cell]);

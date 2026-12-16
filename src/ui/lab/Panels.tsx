@@ -17,7 +17,7 @@ export function AboutPanel({ algo }: { algo: AlgoId }) {
   return (
     <div className="space-y-4 px-4 py-4">
       <div>
-        <h3 className="text-md font-semibold">{info.name}</h3>
+        <h2 className="text-md font-semibold">{info.name}</h2>
         <p className="mt-1 text-sm text-ink-2">{info.summary}</p>
       </div>
       <ul className="space-y-1.5 text-sm">
@@ -83,7 +83,7 @@ export function AboutPanel({ algo }: { algo: AlgoId }) {
       </div>
       {related.length > 0 && (
         <div>
-          <h4 className="label mb-2">Try</h4>
+          <h3 className="label mb-2">Try</h3>
           <ul className="space-y-1">
             {related.map((s) => (
               <li key={s.id}>

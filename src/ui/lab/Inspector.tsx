@@ -147,34 +147,35 @@ export function Inspector({
       onValueChange={(v) => setTab(v as InspectorTab)}
       className={cn("flex min-h-0 flex-col", !inline && "h-full")}
     >
-      <Tabs.List
+      <div
         className={cn(
           "flex shrink-0 overflow-x-auto border-b border-rule bg-surface px-1",
           inline && "sticky top-12 z-10",
         )}
-        aria-label="Lab panels"
       >
-        {withSetup && (
-          <Tabs.Trigger value="setup" className={tabClass}>
-            Setup
+        <Tabs.List className="flex shrink-0" aria-label="Lab panels">
+          {withSetup && (
+            <Tabs.Trigger value="setup" className={tabClass}>
+              Setup
+            </Tabs.Trigger>
+          )}
+          <Tabs.Trigger value="inspect" className={tabClass}>
+            Inspect
           </Tabs.Trigger>
-        )}
-        <Tabs.Trigger value="inspect" className={tabClass}>
-          Inspect
-        </Tabs.Trigger>
-        {hasB && (
-          <Tabs.Trigger value="compare" className={tabClass}>
-            Compare
+          {hasB && (
+            <Tabs.Trigger value="compare" className={tabClass}>
+              Compare
+            </Tabs.Trigger>
+          )}
+          <Tabs.Trigger value="log" className={tabClass}>
+            Log
           </Tabs.Trigger>
-        )}
-        <Tabs.Trigger value="log" className={tabClass}>
-          Log
-        </Tabs.Trigger>
-        <Tabs.Trigger value="about" className={tabClass}>
-          About
-        </Tabs.Trigger>
+          <Tabs.Trigger value="about" className={tabClass}>
+            About
+          </Tabs.Trigger>
+        </Tabs.List>
         {controls}
-      </Tabs.List>
+      </div>
       <div className={cn("relative min-h-0", !inline && "flex-1 overflow-y-auto")} data-scroll>
         {withSetup && (
           <Tabs.Content value="setup" className="outline-none">
