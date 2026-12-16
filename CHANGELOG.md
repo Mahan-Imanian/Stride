@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Algorithm pages
+
+- Each of the 18 algorithms has a page with an explanation, a worked example, pseudocode, complexity and sources under a live player. Five pages compare two algorithms on one input, and one covers the data structures.
+- The home page and these pages are HTML files written at build time, with their own titles, descriptions, link previews and structured data, a sitemap and a 404 page.
+- Algorithm names on Explore open their page. Run at the end of each row opens the lab.
+- The lab's panel headings are in order for screen readers, its tab list holds only tabs, and an empty queue is still a valid table.
+- Merge sort's "Watch for" note said comparisons barely change with the input. Sorted input needs fewer, and the note says so now.
+
 ### Redesign: lecture-hall boards (in progress)
 
 - New visual system recorded in [DESIGN.md](DESIGN.md): a charcoal slate blackboard dark theme with bright chalk and a whiteboard light theme with vivid markers, replacing the cream and vermilion palette.

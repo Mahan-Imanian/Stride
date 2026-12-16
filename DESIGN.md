@@ -203,9 +203,16 @@ Experiment bar (22px title), canvas, narration, legend, then the Inspector inlin
 
 ### Explore
 
-- Hero: the existing headline and paragraph without an eyebrow; "Open the lab" is the primary action and the tour is secondary; the hero figure's legend uses drawn swatches.
+- Hero: the headline says what Stride is (an algorithm visualizer) and what it shows, the paragraph says who it is for, no eyebrow; "Open the lab" is the primary action and the tour is secondary; the hero figure's legend uses drawn swatches.
 - **Experiments are the front door, grouped by family** (Pathfinding, Sorting, Searching, Spanning trees, Learning, with each family's existing blurb). Each experiment is a row, not a card: the question is the 18px bold headline, the title and the algorithms (with A and B tags) sit under it, and a thumbnail of the finished run sits at the right. Rows are separated by hairlines; two family columns from 1024px.
-- The algorithm reference table follows, unchanged in content.
+- The algorithm reference table follows. Each name opens its page, and Run at the end of the row opens the lab.
+
+### Algorithm pages
+
+- One column of text at 72ch under a full-width player, with an "At a glance" list at the right from 1024px. Sections are separated by hairlines. No cards and no callouts.
+- The player keeps the same heights before and after its script loads, so the page never jumps. Until then the board is an SVG of the same step.
+- Keyboard hints are hidden, because the lab's shortcuts are not active on these pages.
+- Text voice: what happens and why, in short sentences. Every number is computed from the engine.
 
 ### Saved
 

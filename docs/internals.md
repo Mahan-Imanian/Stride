@@ -14,12 +14,17 @@ src/core/        No React and no DOM
   experiment.ts  experiment → runs, metrics, comparison verdicts
   share.ts       versioned, validated link and file format
 src/store/       Zustand: lab (experiment, runs, cursors, playback), library, settings, UI
+src/site/        the prerendered pages: articles, comparisons, head tags and structured data
+  content/       the text of each page; numbers in it are computed from the engine
+  experiments.ts the run each page shows, and its small worked example
+  render.tsx     the list of pages, the sitemap and robots.txt
+  client.ts      loads Player.tsx on a page once it is idle
 src/ui/          React: Explore, Lab (Setup / Stage / Inspector / Transport), Present, palette, dialogs
   clock.ts       the two clocks: live cursor for canvases, 20 Hz presented cursor for panels
   perf.ts        frame, draw and render counters behind the frame monitor (H)
   lab/setup/     input editors, one file per family (grid, sort, search, graph, learn)
   lab/gridDraw.ts  pure drawing for the grid canvas: terrain, cells, values, paths, markers
-scripts/         images, extension packaging, performance and Lighthouse runs
+scripts/         site-pages.ts (the prerendering plugin), site checks, images, extension packaging, performance and Lighthouse runs
 extension/       Manifest V3 build of the same app
 ```
 
@@ -97,9 +102,21 @@ Headless Chrome paces frames at 60 Hz, so a median of 16.7 ms only shows that th
 
 ### Lighthouse: `npm run lighthouse`
 
-`scripts/lighthouse.mjs` runs Lighthouse 12.8.2 (through `npx`, or the CLI at `LIGHTHOUSE_CLI`) against the served build for Explore and the Lab, with the mobile and desktop presets, and prints the accessibility, performance and best-practices scores and cumulative layout shift. `CHROME_PATH` selects the browser.
+`scripts/lighthouse.mjs` runs Lighthouse 12.8.2 (through `npx`, or the CLI at `LIGHTHOUSE_CLI`) against the served build for Explore, the Lab and the BFS page, with the mobile and desktop presets, and prints the accessibility, performance, best-practices and SEO scores and cumulative layout shift. `CHROME_PATH` selects the browser.
 
-Last run on 2026-10-09 against `vite preview` of the production build, Chrome 142.0.7444.134 headless, Windows 11, Intel Core i5-9300H:
+On 2026-12-16 the build before prerendering and the build after it were measured on the same machine and the same `vite preview` server. Medians of five runs (three for the BFS page):
+
+| Page            | Form factor | Performance | Accessibility | LCP    | Blocking time | CLS   |
+| --------------- | ----------- | ----------- | ------------- | ------ | ------------- | ----- |
+| Explore, before | mobile      | 91          | 100           | 2.54 s | 198 ms        | 0     |
+| Explore, after  | mobile      | 96          | 100           | 2.34 s | 85 ms         | 0.004 |
+| Lab, before     | mobile      | 92          | 94            | 2.87 s | 65 ms         | 0     |
+| Lab, after      | mobile      | 92          | 100           | 2.94 s | 4 ms          | 0     |
+| BFS page        | mobile      | 97          | 100           | 2.42 s | 31 ms         | 0     |
+
+All of them score 100 for performance on desktop, with LCP under 0.7 s, and 100 for best practices and SEO.
+
+An earlier run on 2026-10-09 against `vite preview` of the production build, Chrome 142.0.7444.134 headless, Windows 11, Intel Core i5-9300H:
 
 | Page    | Form factor | Performance | Accessibility | Best practices | CLS   |
 | ------- | ----------- | ----------- | ------------- | -------------- | ----- |
@@ -190,11 +207,21 @@ Input editors:
 
 `Space` play/pause · `←` `→` step · `⇧←` `⇧→` one operation · `[` `]` milestones · `B` bookmark · `Home` `End` · `−` `=` speed · `G` step size · `N` new input · `M` maze · `C` compare · `1`–`5` grid tools · `P` present · `H` frame monitor · `Ctrl K` palette · `?` all shortcuts.
 
+## Prerendered pages
+
+`npm run build` ends with `scripts/site-pages.ts`. It loads `src/site/render.tsx` on the server side and writes one `index.html` per page under `dist/algorithms/` and `dist/data-structures/`, then `sitemap.xml`, `robots.txt` and `404.html`, and places the rendered Explore view inside `index.html`. `main.tsx` hydrates that view on `#/` and starts from an empty root on `#/lab` and `#/saved`. `npm run dev` renders the same pages on request. The extension build contains none of them.
+
+- Page addresses come from `ALGO_SLUG` in `src/site/routes.ts` and always end in a slash, as GitHub Pages serves them. Renaming one breaks links, since Pages cannot redirect.
+- When you change what a page says, change its `updated` date. The sitemap and the structured data read it.
+- `npm run check:seo` fails the build on a missing or repeated title, description or heading, a wrong canonical, a broken link, a page nothing links to, invalid structured data, or a sitemap that differs from the files.
+- `robots.txt` only counts at the root of a host, so at `/Stride/robots.txt` crawlers ignore it. It is there for the day the site gets its own domain.
+
 ## Adding an algorithm
 
 1. Emit typed events from `src/core/<family>/` through a `TraceBuilder`, with an `op` that names a pseudocode line.
 2. Add its entry, pseudocode and depth notes in `src/core/info.ts`.
 3. Run `npm test`: the pseudocode test fails if any event points at a line that doesn't exist.
-4. If it has numeric parameters, define a `Range` for each next to the algorithm and use it in the editor and in `src/core/share.ts`.
+4. Give it a slug in `src/site/routes.ts`, a demo in `src/site/experiments.ts` and a page in `src/site/content/`, then run `npm run previews` against `npm run preview`. A test fails while the page is missing.
+5. If it has numeric parameters, define a `Range` for each next to the algorithm and use it in the editor and in `src/core/share.ts`.
 
 Keep `npm run lint`, `npm run typecheck` and `npm test` green.

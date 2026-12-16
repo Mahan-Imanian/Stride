@@ -1,8 +1,8 @@
 # Stride
 
-An algorithm lab for lectures and self-study. Stride records every operation of a run and plays it back next to the data structure the algorithm reads from, such as the BFS queue, Dijkstra's heap or quicksort's call stack. Each step has a caption with the actual values, and two algorithms can run on the same input so their counts compare directly.
+Stride is an interactive algorithm visualizer for students and lecturers. It records every operation of a run and plays it back next to the data structure the algorithm reads from, such as the BFS queue, Dijkstra's heap or quicksort's call stack. Each step has a caption with the actual values, and two algorithms can run on the same input so their counts compare directly.
 
-**[Open the lab](https://mahan-imanian.github.io/Stride/)** · [Quick start](#quick-start) · [Algorithms](#algorithms) · [How it works](#how-it-works) · [Internals](docs/internals.md)
+**[Open the lab](https://mahan-imanian.github.io/Stride/)** · [Algorithm pages](https://mahan-imanian.github.io/Stride/algorithms/) · [Quick start](#quick-start) · [Algorithms](#algorithms) · [How it works](#how-it-works) · [Contributing](#contributing)
 
 <a href="https://mahan-imanian.github.io/Stride/"><img alt="Five Stride experiments on the blackboard theme. The largest: Dijkstra and A* on one grid, both finding a path of cost 46, with Dijkstra expanding 658 cells and A* 295. Beside it, BFS flooding a maze, quicksort on sorted input with a last-element pivot (496 comparisons against 103 with median-of-3), Prim building a spanning tree (both trees weigh 307), and k-means started from a corner (inertia 7.718 against 1.657 for k-means++). Each is titled with its question." src=".github/assets/hero.jpg" width="100%"></a>
 
@@ -31,6 +31,12 @@ The BFS queue, DFS stack, Dijkstra's min-heap (stale entries included), A\*'s op
 In _Bad starting centroids_, k-means++ settles at inertia 1.657 after 2 iterations, while centroids started in a corner settle at 7.718 after 4. Each cluster has its own colour and marker shape, so the board still reads in greyscale.
 
 <img alt="k-means++ and corner-started k-means side by side on four blobs: regions of the nearest centroid, circle, square, triangle and diamond markers, and the result line 1.657 against 7.718" src=".github/assets/f-kmeans.png" width="100%">
+
+### Read about an algorithm while it runs
+
+Every algorithm has [its own page](https://mahan-imanian.github.io/Stride/algorithms/): how it works, a worked example traced step by step, pseudocode, complexity, common mistakes and sources, under a player that runs it. Five more pages put two algorithms on the same input, such as [BFS and DFS](https://mahan-imanian.github.io/Stride/algorithms/bfs-vs-dfs/) or [Dijkstra and A\*](https://mahan-imanian.github.io/Stride/algorithms/dijkstra-vs-a-star/), and [one page](https://mahan-imanian.github.io/Stride/data-structures/) covers the queue, stack, heaps and union-find behind them. The pages can be read without JavaScript.
+
+<img alt="The BFS page: the heading and a short introduction above a player showing a maze half searched, with the queue, a caption for the current step and the pseudocode beside it" src=".github/assets/f-article.png" width="100%">
 
 ### Teach with it
 
@@ -73,7 +79,9 @@ Then open http://localhost:5173/Stride/.
 | Spanning trees | Prim, Kruskal (union-find)                                                                                                                               | Candidate heap or sorted edges, fragments, rejected edges             |
 | Learning       | k-means (k-means++, random, deliberately bad or hand-placed centroids), gradient descent on linear regression (learning rate, momentum, start)           | Voronoi regions and inertia; loss surface, descent path, gradient     |
 
-Each algorithm has an About panel with complexity, guarantees, the state it keeps, common mistakes and when to use it.
+Pages: [BFS](https://mahan-imanian.github.io/Stride/algorithms/bfs/), [DFS](https://mahan-imanian.github.io/Stride/algorithms/dfs/), [Dijkstra](https://mahan-imanian.github.io/Stride/algorithms/dijkstra/), [A\*](https://mahan-imanian.github.io/Stride/algorithms/a-star/), [greedy best-first](https://mahan-imanian.github.io/Stride/algorithms/greedy-best-first-search/), [insertion sort](https://mahan-imanian.github.io/Stride/algorithms/insertion-sort/), [selection sort](https://mahan-imanian.github.io/Stride/algorithms/selection-sort/), [bubble sort](https://mahan-imanian.github.io/Stride/algorithms/bubble-sort/), [quicksort](https://mahan-imanian.github.io/Stride/algorithms/quicksort/), [merge sort](https://mahan-imanian.github.io/Stride/algorithms/merge-sort/), [heapsort](https://mahan-imanian.github.io/Stride/algorithms/heapsort/), [linear search](https://mahan-imanian.github.io/Stride/algorithms/linear-search/), [binary search](https://mahan-imanian.github.io/Stride/algorithms/binary-search/), [jump search](https://mahan-imanian.github.io/Stride/algorithms/jump-search/), [Prim](https://mahan-imanian.github.io/Stride/algorithms/prim/), [Kruskal](https://mahan-imanian.github.io/Stride/algorithms/kruskal/), [k-means](https://mahan-imanian.github.io/Stride/algorithms/k-means/), [gradient descent](https://mahan-imanian.github.io/Stride/algorithms/gradient-descent/).
+
+In the lab, each algorithm also has an About panel with complexity, guarantees, the state it keeps, common mistakes and when to use it.
 
 ## How it works
 
@@ -95,6 +103,7 @@ flowchart LR
 - **Record first, then play back.** Each run is computed to completion before playback starts, which is what makes backward scrubbing, jumping to any step, aligning two runs on one timeline and testing every event possible. The cost is that input size is capped (61×37 grids, 64 values to sort, 400 points) so that recording stays fast, every input edit records the run again, and each family needs a state machine that replays its events next to the algorithm itself.
 - **A core without React or the DOM.** Algorithms, traces, the player, scenarios and the share format live in `src/core/`. Tests run them in Node, and the image and performance scripts bundle them with esbuild. The price is a translation layer (`explain.ts`, the state panels) between events and what the UI shows.
 - **Canvas for the visualization, React for text, panels at 20 Hz.** A 61×37 grid has 2,257 cells, and a comparison shows two of them. Drawing them on a canvas usually takes a few milliseconds per frame ([measurements](docs/internals.md#measurements)); re-rendering the React stage on every cursor change was the main cause of dropped frames in 3.0.0. Text panels are capped at 20 updates a second during playback, since text changing faster than that cannot be read anyway, so they can lag the canvas by up to 50 ms while playing and catch up as soon as playback pauses. 20 Hz is a round figure, not a tuned one. Canvas content is invisible to screen readers, so the grid has its own keyboard cursor and live region, and the other views rely on the caption and state panels.
+- **Pages are HTML files, written at build time.** A small Vite plugin renders the home page and the 25 other pages with the same React components and the same engine, so a page's numbers cannot drift from the app. Articles load 1 KB of script first and fetch the player once the page is idle. The lab itself stays behind `#/lab`, so old share links keep working, and search engines see the articles instead of the lab.
 - **No backend.** The site is static on GitHub Pages and the extension is the same bundle. A share link carries the whole experiment (base64 JSON with run-length-encoded grid cells), so sharing needs no server or account. The trade-offs are long links (a 61×37 maze encodes to about 5 KB), saved experiments that stay in one browser, no way to revoke a link once sent, and no usage data. Links stay valid only as long as format version 3 is decoded the same way; `src/core/__tests__/share.test.ts` round-trips every prepared experiment and checks minimal, hand-edited and malformed links.
 
 ## Chrome extension
@@ -120,25 +129,31 @@ No content scripts, no host permissions and a strict CSP (`script-src 'self'`). 
 | `npm test`           | Vitest: algorithms against reference implementations, player, share links, contrast, UI journeys |
 | `npm run lint`       | ESLint                                                                                           |
 | `npm run typecheck`  | `tsc --noEmit`                                                                                   |
-| `npm run build`      | Type-checks and builds the GitHub Pages site into `dist/`                                        |
+| `npm run build`      | Type-checks, builds and prerenders the GitHub Pages site into `dist/`                            |
 | `npm run build:ext`  | Builds the extension into `dist-extension/`                                                      |
-| `npm run images`     | Regenerates the icons and `og.png` from real engine output                                       |
+| `npm run check:seo`  | Checks titles, links, headings, structured data and the sitemap of the built site                |
+| `npm run images`     | Regenerates the icons                                                                            |
+| `npm run previews`   | Redraws the link preview images from the served build (needs `CHROME_PATH`)                      |
 | `npm run bench`      | Times recording a run and seeking, for the largest input of each family                          |
 | `npm run perf`       | Plays every algorithm in headless Chrome and reports frame times (needs `CHROME_PATH`)           |
-| `npm run lighthouse` | Runs Lighthouse 12.8.2 on Explore and the Lab, mobile and desktop                                |
+| `npm run lighthouse` | Runs Lighthouse 12.8.2 on Explore, the Lab and an algorithm page, mobile and desktop             |
 
-CI runs lint, typecheck, tests and both builds on every push and pull request to `main`. Pushing to `main` also deploys `dist/` to GitHub Pages. The engine figures quoted above (path costs, expansion counts, inertia, the number of algorithms and experiments) are recomputed by `src/core/__tests__/readme.test.ts`. `bench`, `perf` and `lighthouse` are not part of CI; [docs/internals.md](docs/internals.md#measurements) explains how to run them and lists the last results with their environment.
+CI runs lint, typecheck, tests, both builds and the site checks on every push and pull request to `main`. Pushing to `main` also deploys `dist/` to GitHub Pages. The engine figures quoted above (path costs, expansion counts, inertia, the number of algorithms and experiments) are recomputed by `src/core/__tests__/readme.test.ts`. `bench`, `perf` and `lighthouse` are not part of CI; [docs/internals.md](docs/internals.md#measurements) explains how to run them and lists the last results with their environment.
 
 ## Limits
 
 - Accessibility has been checked with Lighthouse (`npm run lighthouse`) and a token contrast test, not with a screen reader. Nobody has used the app with NVDA or VoiceOver yet.
 - Frame times have only been measured in headless Chrome, which paces frames at 60 Hz. Nothing has been measured on a 120 or 144 Hz display or on a phone.
-- On Lighthouse's simulated mobile connection, first paint waits for the 154 KB (gzip) main bundle, so the mobile performance score is lower than desktop.
+- On Lighthouse's simulated mobile connection the lab shows its content after 2.9 seconds, because it waits for the main bundle. The home page and the articles are HTML and appear sooner ([measurements](docs/internals.md#lighthouse-npm-run-lighthouse)).
 - The UI tests run in jsdom. There are no browser end-to-end tests in CI.
 - No data-structure family (BST, hash table) and no Bellman-Ford or topological sort yet.
 - The lecture redesign is in progress. Responsive layout, motion, a screen-reader pass and the planned classroom tools (blank board, clicker support, presenter view, pointer, pen, zoom, QR follow-along, offline use) are not done yet.
 
 See the [changelog](CHANGELOG.md) for what changed between versions.
+
+## Contributing
+
+Bug reports and corrections to an explanation are both welcome as [issues](https://github.com/Mahan-Imanian/Stride/issues). For a wrong step or count, paste the lab link, since it reopens the exact run. To add an algorithm, follow [the steps in the internals](docs/internals.md#adding-an-algorithm), and run `npm run lint`, `npm test`, `npm run build` and `npm run check:seo` before opening a pull request.
 
 ## License
 

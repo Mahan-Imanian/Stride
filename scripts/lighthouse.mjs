@@ -8,7 +8,7 @@ const VERSION = "12.8.2";
 const cli = process.env.LIGHTHOUSE_CLI
   ? ["node", [process.env.LIGHTHOUSE_CLI]]
   : ["npx", ["--yes", `lighthouse@${VERSION}`]];
-const pages = { explore: "#/", lab: "#/lab?algo=bfs" };
+const pages = { explore: "", lab: "#/lab?algo=bfs", article: "algorithms/bfs/" };
 const out = mkdtempSync(path.join(os.tmpdir(), "stride-lh-"));
 
 for (const [page, hash] of Object.entries(pages)) {
@@ -18,7 +18,7 @@ for (const [page, hash] of Object.entries(pages)) {
       ...cli[1],
       BASE + hash,
       ...(formFactor === "desktop" ? ["--preset=desktop"] : []),
-      "--only-categories=accessibility,performance,best-practices",
+      "--only-categories=accessibility,performance,best-practices,seo",
       "--chrome-flags=--headless=new",
       "--output=json",
       `--output-path=${file}`,
