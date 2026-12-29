@@ -155,6 +155,10 @@ See the [changelog](CHANGELOG.md) for what changed between versions.
 
 Bug reports and corrections to an explanation are both welcome as [issues](https://github.com/Mahan-Imanian/Stride/issues). For a wrong step or count, paste the lab link, since it reopens the exact run. To add an algorithm, follow [the steps in the internals](docs/internals.md#adding-an-algorithm), and run `npm run lint`, `npm test`, `npm run build` and `npm run check:seo` before opening a pull request.
 
+## Support Stride
+
+Stride is free to use. If it helps you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/Mahan-Imanian) or [Buy Me a Coffee](https://buymeacoffee.com/mahan.imanian).
+
 ## License
 
 [MIT](LICENSE) © Mahan Imanian
